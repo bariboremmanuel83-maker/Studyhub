@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyHub — Everything a Student Needs in One Place</title>
+<meta name="description" content="Free GPA & CGPA calculators, Pomodoro timer, exam countdown, and curated scholarships for university students.">
+
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1E2A4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StudyHub">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<!--
+  GOOGLE ADSENSE — disabled until account is approved.
+  1. Replace ca-pub-XXXXXXXXXXXXXXXX below with your real publisher ID.
+  2. Uncomment the <script> tag.
+  3. Replace each <div class="ad-slot"> placeholder in the body with your
+     real <ins class="adsbygoogle"> unit code from the AdSense dashboard.
+  4. Update the cookie consent banner (search "COOKIE CONSENT" below) so ads
+     only load after the visitor accepts non-essential cookies.
+-->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9000131518540648" crossorigin="anonymous"></script>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RLMQ687WP3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-RLMQ687WP3');
+</script>
+
+<!-- Supabase backend -->
+<script>
+  // TODO: replace with your own Supabase project values
+  // Find them at: Supabase Dashboard → Project Settings → API
+  const SUPABASE_URL = 'https://dasspnjrdtpcjwnbzirz.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRhc3NwbmpyZHRwY2p3bmJ6aXJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1Njc4MTYsImV4cCI6MjEwMDE0MzgxNn0.E0feXBgSbfyYdmTnDGbcvLacBGMxxRFWOfGBQyCMW_g';
+  let supabaseClient = null;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" async
+  onload="window.__supabaseLoaded=true; window.__trySupabaseInit && window.__trySupabaseInit();"
+  onerror="window.__supabaseFailed=true; window.__trySupabaseInit && window.__trySupabaseInit();">
+</script>
+<style>
+:root{
+  --ink:#1E2A4A;
+  --ink-2:#2C3B63;
+  --paper:#F7F5F0;
+  --paper-2:#EFEBE2;
+  --line:#D8D2C4;
+  --marker:#FFC857;
+  --marker-ink:#5C4400;
+  --sage:#4F9A6E;
+  --coral:#E8654F;
+  --muted:#6B7188;
+  --card:#FFFFFF;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(30,42,74,.06), 0 8px 24px -12px rgba(30,42,74,.18);
+  color-scheme:light;
+}
+html.dark{
+  --ink:#F2EFE6;
+  --ink-2:#D9D4C4;
+  --paper:#11162A;
+  --paper-2:#181F38;
+  --line:#2B3457;
+  --marker:#FFC857;
+  --marker-ink:#3A2C00;
+  --sage:#67C08A;
+  --coral:#F0836E;
+  --muted:#9AA0BE;
+  --card:#161D38;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);transition:background .3s,color .3s;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:'Fraunces',serif;letter-spacing:-.01em}
+.mono{font-family:'JetBrains Mono',monospace}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+::selection{background:var(--marker);color:var(--marker-ink)}
+
+/* ===== NAV ===== */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--paper) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-wrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 24px}
+.logo{display:flex;align-items:center;gap:9px;font-family:'Fraunces',serif;font-weight:700;font-size:20px}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;transform:rotate(-4deg)}
+nav.links{display:flex;gap:2px;align-items:center}
+.tab{padding:9px 14px;border-radius:10px;border:none;background:none;color:var(--muted);font-weight:600;font-size:14.5px;transition:.15s}
+.tab:hover{color:var(--ink);background:var(--paper-2)}
+.tab.active{color:var(--ink);background:var(--paper-2);box-shadow:inset 0 -2px 0 var(--marker)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.streak-badge{display:flex;align-items:center;gap:4px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer}
+.streak-badge:hover{border-color:#f59e0b}
+.streak-badge.lit{border-color:#f59e0b;background:rgba(245,158,11,.1)}
+.streak-badge.done{cursor:default}
+.streak-badge.done:hover{border-color:var(--line)}
+.streak-badge.lit.done:hover{border-color:#f59e0b}
+.streak-badge .flame{font-size:15px;filter:grayscale(1);opacity:.5}
+.streak-badge.lit .flame{filter:none;opacity:1}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.account-pill{width:auto;padding:0 16px;gap:6px;font-weight:700;font-size:13.5px;white-space:nowrap}
+.account-pill.signed-out{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hamb{display:none}
+@media (max-width:900px){
+  nav.links{display:none}
+  .hamb{display:flex}
+}
+@media (max-width:380px){
+  .account-pill{padding:0 10px;font-size:12px}
+  .nav-wrap{padding:14px 14px}
+  .logo{font-size:17px}
+}
+#mobileMenu{display:none;flex-direction:column;padding:8px 16px 16px;gap:2px;border-bottom:1px solid var(--line)}
+#mobileMenu.open{display:flex}
+#mobileMenu .tab{text-align:left}
+
+/* ===== LAYOUT ===== */
+.view{display:none;max-width:1180px;margin:0 auto;padding:48px 24px 80px}
+.view.active{display:block}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);font-weight:700;margin-bottom:10px;display:block}
+.back-btn{display:flex;align-items:center;gap:4px;background:none;border:none;color:var(--muted);font-weight:600;font-size:14px;padding:0;margin-bottom:18px;cursor:pointer}
+.back-btn:hover{color:var(--ink)}
+
+/* ===== HERO ===== */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:56px 0 40px}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.04;font-weight:700;margin:0 0 18px}
+.hero p{font-size:17px;color:var(--muted);max-width:480px;margin:0 0 28px;line-height:1.6}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{padding:13px 22px;border-radius:11px;font-weight:700;font-size:15px;border:2px solid var(--ink);transition:.15s}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--ink-2)}
+.btn-ghost{background:none;color:var(--ink)}
+.btn-ghost:hover{background:var(--paper-2)}
+
+/* signature: report-card stat block */
+.report-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px;transform:rotate(1.4deg);position:relative}
+.report-card::before{content:"TRANSCRIPT";position:absolute;top:-11px;left:22px;background:var(--marker);color:var(--marker-ink);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:6px;transform:rotate(-2deg)}
+.rc-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rc-row:last-child{border-bottom:none}
+.rc-grade{font-family:'JetBrains Mono',monospace;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--paper-2)}
+.rc-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:2px solid var(--ink)}
+.rc-total .num{font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:var(--sage)}
+
+/* ===== CARDS / GRID ===== */
+.grid{display:grid;gap:18px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:860px){.grid-3,.grid-2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.tool-card{cursor:pointer;transition:.18s}
+.tool-card:hover{transform:translateY(-3px);border-color:var(--sage)}
+.tool-icon{width:44px;height:44px;border-radius:11px;background:var(--paper-2);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.tool-card h3{margin:0 0 6px;font-size:18px}
+.tool-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.section-title{font-size:28px;margin:0 0 8px}
+.section-sub{color:var(--muted);margin:0 0 30px;font-size:15px}
+
+/* ===== TABLES / CALCULATORS ===== */
+.calc-shell{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px;margin-top:20px}
+.field-row{display:grid;grid-template-columns:1.4fr 1fr .8fr .8fr .8fr auto;gap:10px;align-items:center;margin-bottom:10px}
+@media (max-width:760px){.field-row{grid-template-columns:1fr 1fr}}
+input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:14px}
+input:focus,select:focus{outline:2px solid var(--sage);outline-offset:1px}
+.scale-toggle{display:flex;gap:6px;background:var(--paper-2);padding:4px;border-radius:10px;width:fit-content;margin-bottom:18px}
+.scale-toggle button{padding:8px 16px;border-radius:7px;border:none;background:none;font-weight:700;font-size:13.5px;color:var(--muted)}
+.scale-toggle button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13.5px}
+th{text-align:left;padding:9px 10px;color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace}
+.grade-pill{font-weight:700;padding:2px 8px;border-radius:6px;background:var(--paper-2)}
+.rmv{background:none;border:none;color:var(--coral);font-weight:700;font-size:16px}
+.calc-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn-sm{padding:9px 16px;border-radius:9px;font-weight:700;font-size:13.5px;border:2px solid var(--line);background:var(--paper)}
+.btn-sm.primary{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.summary-band{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:2px dashed var(--line)}
+.summary-item .num{font-family:'Fraunces',serif;font-size:26px;font-weight:700}
+.summary-item .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.6}
+.warn{background:color-mix(in srgb, var(--coral) 12%, transparent);border:1px solid var(--coral);color:var(--coral);padding:10px 14px;border-radius:9px;font-size:13.5px;margin-top:12px}
+
+/* pomodoro */
+.pomo-wrap{display:flex;flex-direction:column;align-items:center;padding:20px}
+.pomo-ring{width:240px;height:240px;border-radius:50%;border:14px solid var(--paper-2);display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:22px}
+.pomo-time{font-family:'JetBrains Mono',monospace;font-size:44px;font-weight:700}
+.pomo-mode{position:absolute;top:-14px;background:var(--marker);color:var(--marker-ink);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.05em}
+.pomo-controls{display:flex;gap:10px}
+.session-tabs{display:flex;gap:8px;margin-bottom:22px}
+.session-tabs button{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
+.session-tabs button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* exam countdown */
+.exam-card{display:flex;justify-content:space-between;align-items:center;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+.exam-timeblock{display:flex;gap:14px}
+.exam-timeblock div{text-align:center}
+.exam-timeblock .n{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px}
+.exam-timeblock .l{font-size:10px;color:var(--muted);text-transform:uppercase}
+
+/* scholarships */
+.scholar-card{position:relative;padding-top:28px}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--paper-2);color:var(--ink-2)}
+.tag.funded{background:color-mix(in srgb, var(--sage) 18%, transparent);color:var(--sage)}
+.deadline{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--coral);font-weight:700}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filter-bar select,.filter-bar input{width:auto;font-family:'Inter',sans-serif}
+.filter-bar input{flex:1;min-width:180px}
+
+/* faq */
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{width:100%;text-align:left;padding:16px 4px;background:none;border:none;font-weight:700;font-size:15px;display:flex;justify-content:space-between;color:var(--ink)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;color:var(--muted);font-size:14px;line-height:1.6;padding:0 4px}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:16px}
+
+/* footer */
+footer{border-top:1px solid var(--line);background:var(--paper-2);padding:48px 24px 30px;margin-top:60px}
+.foot-wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:32px}
+@media (max-width:760px){.foot-wrap{grid-template-columns:1fr 1fr}}
+.foot-col h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 14px}
+.foot-col a,.foot-col p{display:block;font-size:14px;margin-bottom:9px;color:var(--ink);text-decoration:none}
+.foot-bottom{max-width:1180px;margin:36px auto 0;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+.legal-body h2{font-size:20px;margin-top:32px}
+.legal-body p,.legal-body li{color:var(--muted);line-height:1.7;font-size:14.5px}
+.badge-req{font-size:11px;background:var(--coral);color:#fff;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:middle}
+
+/* ad slots — placeholders until AdSense is approved & wired in */
+.ad-slot{border:1px dashed var(--line);border-radius:12px;background:var(--paper-2);color:var(--muted);font-size:12px;text-align:center;padding:18px;margin:32px 0;font-family:'JetBrains Mono',monospace;letter-spacing:.03em}
+
+/* cookie consent */
+#cookieBanner{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;z-index:80;display:none}
+#cookieBanner.show{display:block}
+#cookieBanner p{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+#cookieBanner .btn-row{gap:8px}
+
+/* auth modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--card);border-radius:16px;padding:26px;max-width:380px;width:100%;box-shadow:var(--shadow);position:relative}
+.modal-box h3{margin:0 0 16px;padding-right:28px}
+.modal-box input{margin-bottom:10px}
+.pw-field{position:relative;margin-bottom:10px}
+.pw-field input{margin-bottom:0;padding-right:40px}
+.pw-toggle{position:absolute;top:0;right:0;height:100%;width:36px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--muted);padding:0}
+.pw-toggle:hover{color:var(--ink)}
+.pw-toggle svg{width:18px;height:18px}
+.modal-close{position:absolute;top:20px;right:20px;background:none;border:none;font-size:18px;color:var(--muted);width:28px;height:28px;line-height:1;cursor:pointer;z-index:1}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:700;font-size:13px}
+.auth-tabs button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.auth-msg{font-size:13px;margin-top:8px;min-height:16px}
+.auth-msg.error{color:var(--coral)}
+.auth-msg.success{color:var(--sage)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="logo"><span class="logo-mark">SH</span> StudyHub</div>
+    <nav class="links" id="navLinks"></nav>
+    <div class="nav-right">
+      <button class="streak-badge" id="streakBadge" onclick="openStreakModal()" title="Tap to see how streaks work"><span class="flame">🔥</span><span id="streakCount">0</span></button>
+      <button class="iconbtn" id="adminBtn" title="Admin" onclick="openAdminPanel()" style="display:none">⚙️</button>
+      <button class="iconbtn account-pill signed-out" id="accountBtn" title="Sign in or create an account" onclick="openAuthModal()">👤 Sign In</button>
+      <button class="iconbtn" id="themeBtn" title="Toggle dark mode">🌙</button>
+      <button class="iconbtn hamb" id="hambBtn">☰</button>
+    </div>
+  </div>
+  <div id="mobileMenu"></div>
+</header>
+
+<!-- HOME -->
+<section class="view active" id="view-home">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Free • Account optional</span>
+      <h1>Everything a student needs, in one place.</h1>
+      <p>GPA and CGPA calculators, a Pomodoro timer, exam countdowns, and curated scholarships — built to save you time, not add another tab to your browser.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="go('gpa')">Get Started</button>
+        <button class="btn btn-ghost" onclick="go('tools')">Explore Tools</button>
+      </div>
+    </div>
+    <div class="report-card">
+      <div class="rc-row"><span>Data Structures (3 CU)</span><span class="rc-grade">A</span></div>
+      <div class="rc-row"><span>Linear Algebra (2 CU)</span><span class="rc-grade">B</span></div>
+      <div class="rc-row"><span>Computer Networks (3 CU)</span><span class="rc-grade">A</span></div>
+      <div class="rc-total"><span class="mono" style="color:var(--muted);font-size:12px;text-transform:uppercase">Semester GPA</span><span class="num">4.63</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:50px">
+    <h2 class="section-title">Featured tools</h2>
+    <p class="section-sub">Jump straight into the tools students use most.</p>
+    <div class="grid grid-3" id="featuredGrid"></div>
+  </div>
+
+  <div style="margin-top:60px">
+    <h2 class="section-title">Why StudyHub</h2>
+    <div class="grid grid-3">
+      <div class="card"><div class="tool-icon">⚡</div><h3>Fast &amp; free</h3><p>No paywall, ever. Every calculator runs instantly, with or without an account.</p></div>
+      <div class="card"><div class="tool-icon">📱</div><h3>Mobile-first</h3><p>Built for the phone in your hand between classes, not just a desktop.</p></div>
+      <div class="card"><div class="tool-icon">🔒</div><h3>Your data, your choice</h3><p>Use it as a guest and nothing leaves your device, or create a free account to save your progress securely across devices.</p></div>
+    </div>
+  </div>
+
+  <!-- AD SLOT: replace with real <ins class="adsbygoogle"> unit once AdSense is approved -->
+  <div class="ad-slot">Ad space — activates once AdSense is approved</div>
+
+  <div style="margin-top:60px">
+    <h2 class="section-title">Frequently asked</h2>
+    <div id="faqPreview"></div>
+  </div>
+</section>
+
+<!-- TOOLS OVERVIEW -->
+<section class="view" id="view-tools">
+  <span class="eyebrow">Academic Tools</span>
+  <h2 class="section-title">Calculators, sorted.</h2>
+  <p class="section-sub">Two are fully built below — GPA and CGPA. The rest are on the roadmap once their grading formulas are locked in.</p>
+  <div class="grid grid-3" id="allToolsGrid"></div>
+</section>
+
+<!-- GPA -->
+<section class="view" id="view-gpa">
+  <span class="eyebrow">Academic Tools</span>
+  <h2 class="section-title">GPA Calculator</h2>
+  <p class="section-sub">Enter your courses — we calculate letter grades, grade points and your semester GPA automatically. <a onclick="go('gpa-guide')" style="text-decoration:underline;cursor:pointer">Read the full guide on how GPA is calculated →</a></p>
+
+  <div class="calc-shell">
+    <div class="scale-toggle">
+      <button id="scale5" class="active" onclick="setScale(5)">5.0 Scale</button>
+      <button id="scale4" onclick="setScale(4)">4.0 Scale</button>
+    </div>
+
+    <div id="gpaRows"></div>
+
+    <div class="calc-actions">
+      <button class="btn-sm" onclick="addCourse()">+ Add Course</button>
+      <button class="btn-sm" onclick="resetGpa()">Reset Calculator</button>
+    </div>
+
+    <div id="gpaTableWrap"></div>
+
+    <div class="summary-band" id="gpaSummary"></div>
+    <p class="note">Grading scale: 70–100 A · 60–69 B · 50–59 C · 45–49 D · 40–44 E (5.0 scale only) · 0–39 F. Quality Point = Credit Unit × Grade Point.</p>
+
+    <div id="gpaSaveArea" style="margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)">
+      <p class="note">Sign in to save this semester to your account and pick it up on any device.</p>
+    </div>
+  </div>
+
+  <div class="calc-shell" id="savedSemestersPanel" style="display:none;margin-top:20px">
+    <h3 style="margin-top:0">Your saved semesters</h3>
+    <div id="savedSemestersList"></div>
+  </div>
+</section>
+
+<!-- GPA GUIDE -->
+<section class="view" id="view-gpa-guide">
+  <span class="eyebrow">Academic Tools · Guide</span>
+  <h2 class="section-title">How to Calculate Your GPA (Full Guide)</h2>
+  <div class="legal-body" style="max-width:720px">
+    <p>If you've ever stared at a result slip wondering how your grades turned into one confusing number, you're not alone. GPA — Grade Point Average — is the single figure universities, employers, and scholarship boards use to summarize how a whole semester of work went. Understanding how it's actually calculated, rather than just plugging numbers into a calculator, makes it much easier to know exactly where you stand and what it would take to improve it.</p>
+
+    <h2>What GPA actually measures</h2>
+    <p>GPA isn't a raw average of your scores — it's a weighted average that accounts for how much each course "counts." Every course you take has a Credit Unit (CU) value, which roughly reflects how many hours per week it demands. A 3-unit course pulls more weight in your GPA than a 1-unit elective, because it represents more of your workload that semester.</p>
+    <p>To get there, your raw score in a course (usually a Test score plus an Exam score, out of 100) is converted into a Grade Point on a fixed scale — commonly 5.0 or 4.0, depending on your institution. That grade point is then multiplied by the course's credit units to produce a Quality Point (QP) value for that course.</p>
+
+    <h2>The actual formula</h2>
+    <p>Once you have Quality Points for every course, GPA is simply:</p>
+    <p style="font-weight:700">GPA = Total Quality Points ÷ Total Credit Units</p>
+    <p>So if you took four courses worth 3, 2, 3, and 2 credit units, and scored grade points of 5, 4, 5, and 3 respectively, your total quality points would be (3×5) + (2×4) + (3×5) + (2×3) = 15 + 8 + 15 + 6 = 44. Divide that by your total credit units (3+2+3+2 = 10) and you get a GPA of 4.40.</p>
+
+    <h2>5.0 scale vs 4.0 scale</h2>
+    <p>Not every institution grades the same way. On a 5.0 scale (common across many Nigerian and some other universities), an A is typically worth 5.0 points, a B 4.0, and so on down to an F at 0. On a 4.0 scale (common in the US and several other systems), an A caps out at 4.0 instead. The letter grade boundaries — what score counts as an A, B, C, and so on — also vary by school, so always check your own institution's grading scale rather than assuming it matches another university's.</p>
+
+    <h2>GPA vs CGPA — what's the difference?</h2>
+    <p>GPA reflects a single semester. CGPA (Cumulative Grade Point Average) reflects your entire academic record across every semester combined, weighted the same way — total quality points across all semesters, divided by total credit units across all semesters. A strong semester can lift a weak CGPA, but because CGPA is cumulative, one bad semester early on takes several good semesters to fully recover from. This is why many students track both numbers separately rather than assuming a good GPA this semester automatically means a good CGPA overall.</p>
+
+    <h2>Common mistakes that throw GPA calculations off</h2>
+    <ul>
+      <li><strong>Mixing up test and exam maximums.</strong> Most systems split course scores into a Test (often out of 30) and an Exam (often out of 70) — entering a score in the wrong field skews the total.</li>
+      <li><strong>Forgetting credit units entirely.</strong> A common error is treating GPA as a plain average of grade points, ignoring that heavier courses should count more.</li>
+      <li><strong>Using the wrong grading scale.</strong> Always confirm whether your school uses 5.0, 4.0, or another scale before trusting any number.</li>
+      <li><strong>Not separating semester GPA from cumulative CGPA</strong> — these answer different questions and shouldn't be used interchangeably.</li>
+    </ul>
+
+    <h2>Why this matters beyond the number itself</h2>
+    <p>Scholarships, postgraduate admissions, and some employers set minimum GPA/CGPA thresholds, so knowing exactly how your number is built helps you identify which courses would move it the most if you're aiming to hit a specific target. A course with more credit units will always have a bigger effect on your GPA than a lighter one — which is worth knowing before deciding where to put in extra study time.</p>
+
+    <p class="note">Ready to calculate yours? Use the <a onclick="go('gpa')" style="text-decoration:underline;cursor:pointer">GPA Calculator</a> — it handles all of this math automatically and shows you the breakdown course by course.</p>
+  </div>
+</section>
+
+<!-- CGPA -->
+<section class="view" id="view-cgpa">
+  <span class="eyebrow">Academic Tools</span>
+  <h2 class="section-title">CGPA Calculator</h2>
+  <p class="section-sub">Weighted by credit units, not a simple average — so uneven semester loads are counted fairly.</p>
+
+  <div class="calc-shell" style="max-width:640px">
+    <div class="field-row" style="grid-template-columns:1fr 1fr">
+      <div><label class="note">Semester 1 — Total Quality Points</label><input type="number" id="s1qp" placeholder="e.g. 82"></div>
+      <div><label class="note">Semester 1 — Total Credit Units</label><input type="number" id="s1cu" placeholder="e.g. 18"></div>
+    </div>
+    <div class="field-row" style="grid-template-columns:1fr 1fr">
+      <div><label class="note">Semester 2 — Total Quality Points</label><input type="number" id="s2qp" placeholder="e.g. 90"></div>
+      <div><label class="note">Semester 2 — Total Credit Units</label><input type="number" id="s2cu" placeholder="e.g. 20"></div>
+    </div>
+    <div class="calc-actions">
+      <button class="btn-sm primary" onclick="calcCgpa()">Calculate CGPA</button>
+      <button class="btn-sm" onclick="resetCgpa()">Reset</button>
+    </div>
+    <div id="cgpaResult"></div>
+    <p class="note">CGPA = (Sem 1 Quality Points + Sem 2 Quality Points) ÷ (Sem 1 Credit Units + Sem 2 Credit Units). Don't have your quality-point totals handy? Run each semester through the GPA Calculator first — it computes both for you.</p>
+  </div>
+</section>
+
+<!-- POMODORO -->
+<section class="view" id="view-pomodoro">
+  <span class="eyebrow">Productivity</span>
+  <h2 class="section-title">Pomodoro Timer</h2>
+  <p class="section-sub">25 minutes of focus, then a break. Simple, and it works. <a onclick="go('pomodoro-guide')" style="text-decoration:underline;cursor:pointer">Read the full guide →</a></p>
+  <div class="calc-shell pomo-wrap" style="max-width:420px;margin-left:auto;margin-right:auto">
+    <div class="session-tabs">
+      <button class="active" id="modeFocus" onclick="setPomoMode('focus')">Focus 25</button>
+      <button id="modeShort" onclick="setPomoMode('short')">Short Break 5</button>
+      <button id="modeLong" onclick="setPomoMode('long')">Long Break 15</button>
+    </div>
+    <div class="pomo-ring">
+      <span class="pomo-mode" id="pomoModeLabel">FOCUS</span>
+      <span class="pomo-time" id="pomoTime">25:00</span>
+    </div>
+    <div class="pomo-controls">
+      <button class="btn-sm primary" id="pomoStart" onclick="pomoStart()">Start</button>
+      <button class="btn-sm" id="pomoPause" onclick="pomoPause()">Pause</button>
+      <button class="btn-sm" onclick="pomoReset()">Reset</button>
+    </div>
+  </div>
+</section>
+
+<!-- POMODORO GUIDE -->
+<section class="view" id="view-pomodoro-guide">
+  <span class="eyebrow">Productivity · Guide</span>
+  <h2 class="section-title">The Pomodoro Technique: How It Works and Why It Helps Students Focus</h2>
+  <div class="legal-body" style="max-width:720px">
+    <p>Most students don't struggle with study time because they don't have enough of it — they struggle because unstructured time is easy to lose to distraction. The Pomodoro Technique is one of the simplest fixes for that problem, and it's stayed popular for decades because it doesn't ask you to change what you study, just how you break the time up.</p>
+
+    <h2>Where it came from</h2>
+    <p>The method was developed in the late 1980s by Francesco Cirillo, then a university student, who used a kitchen timer shaped like a tomato ("pomodoro" in Italian) to track his study sessions. The core insight was simple: instead of trying to force long, unbroken hours of concentration, work in short, timed bursts with guaranteed breaks in between. The name stuck, even though today most people use an app or phone timer instead of an actual tomato.</p>
+
+    <h2>How the technique works</h2>
+    <p>The structure is deliberately simple:</p>
+    <ul>
+      <li><strong>Pick one task</strong> — a single assignment, a chapter, a problem set. Not "study for exams" broadly, but something specific enough to start immediately.</li>
+      <li><strong>Work for 25 minutes, fully focused.</strong> No phone, no switching tabs, no "quick" breaks. If a distracting thought comes up, jot it down to deal with later and keep going.</li>
+      <li><strong>Take a 5-minute break.</strong> Stand up, stretch, get water — something that isn't just scrolling on your phone, which tends to eat far more than 5 minutes.</li>
+      <li><strong>Repeat.</strong> After four of these 25-minute "pomodoros," take a longer break — typically 15 to 30 minutes — before starting the next set.</li>
+    </ul>
+
+    <h2>Why the short intervals actually work</h2>
+    <p>Twenty-five minutes feels achievable in a way that "study for three hours" doesn't. Committing to a short, clearly-bounded session lowers the mental barrier to starting — which is often the hardest part of studying. It also works with how attention naturally fluctuates: focus tends to dip after 20-30 minutes regardless of how disciplined you are, so building in a break before that dip happens keeps the next session sharper than if you'd pushed through tired and distracted.</p>
+    <p>There's also a structural benefit: because each pomodoro is tied to a single task, it forces you to break big, vague goals ("finish the essay") into smaller, concrete ones ("write the introduction and first body paragraph"). That alone tends to make procrastination less likely, since a 25-minute task feels far less intimidating than an open-ended one.</p>
+
+    <h2>Common ways people get it wrong</h2>
+    <ul>
+      <li><strong>Treating the break as optional.</strong> Skipping breaks to "keep momentum" defeats the purpose — the recovery time is what makes the next session effective, not a distraction from it.</li>
+      <li><strong>Multitasking within a pomodoro.</strong> Splitting one 25-minute block across two different tasks reduces the depth of focus for both.</li>
+      <li><strong>Using a break to check social media.</strong> Five minutes on a phone rarely stays five minutes — physical movement or simply looking away from a screen tends to reset attention more effectively.</li>
+      <li><strong>Picking a task that's too big.</strong> If a task can't reasonably progress in 25 minutes, break it into smaller pieces first.</li>
+    </ul>
+
+    <h2>Adapting it to your own study style</h2>
+    <p>The 25/5 split is the traditional default, but it isn't a strict rule. Some students find 50-minute focus blocks with 10-minute breaks suit dense reading better, while others prefer shorter 15-minute bursts for tasks that require quick, high-intensity concentration, like practice problems. The core principle that matters most isn't the exact numbers — it's the pattern of committed focus followed by a real break, repeated consistently.</p>
+
+    <p class="note">Ready to try it? Use the <a onclick="go('pomodoro')" style="text-decoration:underline;cursor:pointer">Pomodoro Timer</a> — it's already set up with the traditional 25-minute focus and 5/15-minute break intervals.</p>
+  </div>
+</section>
+
+<!-- EXAM COUNTDOWN -->
+<section class="view" id="view-exams">
+  <span class="eyebrow">Productivity</span>
+  <h2 class="section-title">Exam Countdown</h2>
+  <p class="section-sub">Track every upcoming exam. Nearest one always floats to the top.</p>
+  <div class="calc-shell">
+    <div class="field-row" style="grid-template-columns:1.2fr 1fr 1fr 1fr auto">
+      <input type="text" id="examCourse" placeholder="Course title">
+      <input type="text" id="examCode" placeholder="Course code">
+      <input type="date" id="examDate">
+      <input type="time" id="examTime">
+      <button class="btn-sm primary" onclick="addExam()">Add</button>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <h3 style="font-size:16px">Upcoming</h3>
+    <div id="examUpcoming"></div>
+    <h3 style="font-size:16px;margin-top:26px;color:var(--muted)">Completed</h3>
+    <div id="examCompleted"></div>
+  </div>
+</section>
+
+<!-- SCHOLARSHIPS -->
+<section class="view" id="view-scholarships">
+  <span class="eyebrow">Scholarships</span>
+  <h2 class="section-title">Curated opportunities</h2>
+  <p class="section-sub">We don't process applications — every card links to the official provider.</p>
+  <div class="legal-body" style="max-width:720px;margin-bottom:8px">
+    <p>Finding legitimate scholarships is harder than it should be — search results are often crowded with outdated listings, expired deadlines, or sites that exist mainly to collect email addresses. This page only lists scholarships we've verified go directly to an official provider (a government body, university, or established foundation), with the funding level and eligibility level shown up front so you're not sorting through wrong-fit opportunities. Use the filters below to narrow by country, study level, or funding type — and always confirm deadlines on the official site before applying, since scholarship terms can change without notice.</p>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="scholarSearch" placeholder="Search scholarships..." oninput="renderScholarships()">
+    <select id="scholarCountry" onchange="renderScholarships()"><option value="">All countries</option></select>
+    <select id="scholarLevel" onchange="renderScholarships()">
+      <option value="">All levels</option><option>Undergraduate</option><option>Postgraduate</option>
+    </select>
+    <select id="scholarFunding" onchange="renderScholarships()">
+      <option value="">All funding</option><option>Fully Funded</option><option>Partially Funded</option>
+    </select>
+  </div>
+  <div class="grid grid-2" id="scholarGrid"></div>
+</section>
+
+<!-- RESOURCES -->
+<section class="view" id="view-resources">
+  <span class="eyebrow">Resources</span>
+  <h2 class="section-title">Student resources</h2>
+  <p class="section-sub">Guides, roadmaps and platforms worth bookmarking.</p>
+  <div class="legal-body" style="max-width:720px;margin-bottom:8px">
+    <p>Beyond calculators and timers, a lot of what makes university life easier comes down to knowing which external tools and platforms are actually worth your time. The list below isn't exhaustive — it's a short, deliberately curated set of resources across programming, free courses, productivity, and study techniques that consistently come up as genuinely useful rather than just popular. Each one is picked for a specific reason, noted alongside it.</p>
+  </div>
+  <div class="grid grid-3" id="resourceGrid"></div>
+  <!-- AD SLOT: replace with real <ins class="adsbygoogle"> unit once AdSense is approved -->
+  <div class="ad-slot">Ad space — activates once AdSense is approved</div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="view-about">
+  <span class="eyebrow">About</span>
+  <h2 class="section-title">About StudyHub</h2>
+  <div class="legal-body" style="max-width:680px">
+    <p>StudyHub is a free educational platform built to simplify university life by providing practical academic tools, productivity features, and educational resources in one place.</p>
+    <p>The platform was created to help students save time, stay organized, calculate academic results accurately, and discover opportunities that support their educational journey.</p>
+
+    <h2>Why StudyHub exists</h2>
+    <p>Most students end up juggling half a dozen different tools to manage academic life — a spreadsheet for GPA tracking, a separate timer app for studying, a handful of bookmarked scholarship sites, and a countdown scribbled somewhere for the next exam. None of these are hard problems individually, but switching between them constantly adds friction to what should be simple. StudyHub exists to remove that friction by putting the tools students actually reach for most often — GPA and CGPA calculators, a Pomodoro timer, an exam countdown, and curated scholarship listings — in one place that works the same way every time.</p>
+
+    <h2>How it's built</h2>
+    <p>Every calculator on StudyHub follows the actual grading logic used by universities: credit-unit-weighted GPA calculations rather than simple averages, support for both 5.0 and 4.0 grading scales, and a clear breakdown of how each number was reached rather than just a final result. The productivity tools — the Pomodoro timer and exam countdown — are built around well-established study techniques rather than arbitrary defaults. Nothing on the platform requires a paid plan or a locked feature; every tool works fully as a guest, and creating a free account is only needed if you want your data (like saved GPA semesters) to follow you across devices.</p>
+
+    <h2>Who it's for</h2>
+    <p>StudyHub is built primarily with university and college students in mind — anyone who needs to track a GPA, prepare for exams, manage study time, or find funding opportunities without wading through ad-heavy, cluttered alternatives. It's mobile-first because most students reach for their phone between classes far more often than they open a laptop.</p>
+
+    <h2>Founder</h2>
+    <p>StudyHub was founded and built by Baribor Emmanuel Baribor, a computer science student who started the project after running into the exact problem it solves: too many disconnected tools for tasks that should be simple.</p>
+    <h2>Mission</h2>
+    <p>To empower university students with reliable, accessible, and easy-to-use academic tools that simplify student life, improve productivity, and support academic success.</p>
+    <h2>Vision</h2>
+    <p>To become one of the leading academic support platforms for university students by providing trusted educational tools, productivity resources, and educational opportunities that help students succeed throughout their academic journey.</p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="view" id="view-contact">
+  <span class="eyebrow">Contact</span>
+  <h2 class="section-title">Get in touch</h2>
+  <div class="grid grid-2" style="align-items:start">
+    <div class="calc-shell">
+      <h3 style="margin-top:0">Contact form</h3>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <input type="text" id="cfName" placeholder="Name">
+        <input type="email" id="cfEmail" placeholder="Email address">
+        <input type="text" id="cfSubject" placeholder="Subject">
+        <textarea id="cfMessage" placeholder="Message" rows="4" style="padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:14px"></textarea>
+        <button class="btn-sm primary" onclick="submitContact(this)">Send Message</button>
+        <div class="auth-msg" id="cfMsg"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Direct contact</h3>
+      <p class="note">Email<br><strong style="color:var(--ink)">bariboremmanuel83@gmail.com</strong></p>
+      <p class="note">Social — @deegreat_manuel<br>Instagram · X · LinkedIn</p>
+    </div>
+  </div>
+
+  <div class="calc-shell" style="margin-top:20px">
+    <h3 style="margin-top:0">Feedback &amp; bug reports</h3>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <input type="text" id="fbName" placeholder="Name (optional)">
+      <input type="email" id="fbEmail" placeholder="Email (optional)">
+      <select id="fbCategory">
+        <option>Bug report</option><option>Feature suggestion</option>
+        <option>Incorrect scholarship info</option><option>General feedback</option>
+      </select>
+      <textarea id="fbMessage" placeholder="Your feedback" rows="4" style="padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:14px"></textarea>
+      <button class="btn-sm primary" onclick="submitFeedback(this)">Submit Feedback</button>
+      <div class="auth-msg" id="fbMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="view-admin">
+  <span class="eyebrow">Admin</span>
+  <h2 class="section-title">Admin dashboard</h2>
+  <p class="section-sub">Only visible to your account.</p>
+
+  <div class="session-tabs" style="margin-bottom:24px">
+    <button class="active" id="adminTabMessages" onclick="switchAdminTab('messages')">Messages</button>
+    <button id="adminTabScholarships" onclick="switchAdminTab('scholarships')">Scholarships</button>
+    <button id="adminTabUsers" onclick="switchAdminTab('users')">Users</button>
+  </div>
+
+  <div id="adminPanelMessages">
+    <h3 style="font-size:16px">Contact form submissions</h3>
+    <div id="adminContactList"><p class="note">Loading...</p></div>
+    <h3 style="font-size:16px;margin-top:26px">Feedback submissions</h3>
+    <div id="adminFeedbackList"><p class="note">Loading...</p></div>
+  </div>
+
+  <div id="adminPanelScholarships" style="display:none">
+    <div class="calc-shell">
+      <h3 style="margin-top:0" id="scholarFormTitle">Add a scholarship</h3>
+      <input type="hidden" id="scholarEditId">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <input type="text" id="scholarName" placeholder="Name">
+        <input type="text" id="scholarCountryInput" placeholder="Country">
+        <select id="scholarFundingInput"><option>Fully Funded</option><option>Partially Funded</option></select>
+        <select id="scholarLevelInput"><option>Undergraduate</option><option>Postgraduate</option></select>
+        <input type="date" id="scholarDeadlineInput">
+        <textarea id="scholarDescInput" placeholder="Description" rows="3" style="padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:14px"></textarea>
+        <input type="text" id="scholarLinkInput" placeholder="Official application link (https://...)">
+        <div class="calc-actions">
+          <button class="btn-sm primary" onclick="saveScholarship()" id="scholarSaveBtn">Add Scholarship</button>
+          <button class="btn-sm" onclick="resetScholarshipForm()">Clear</button>
+        </div>
+        <div class="auth-msg" id="scholarFormMsg"></div>
+      </div>
+    </div>
+    <h3 style="font-size:16px;margin-top:24px">All scholarships</h3>
+    <div id="adminScholarList"><p class="note">Loading...</p></div>
+  </div>
+
+  <div id="adminPanelUsers" style="display:none">
+    <h3 style="font-size:16px">Signed-up users</h3>
+    <div id="adminUsersList"><p class="note">Loading...</p></div>
+  </div>
+</section>
+
+<section class="view" id="view-privacy">
+  <span class="eyebrow">Legal</span><h2 class="section-title">Privacy Policy</h2>
+  <div class="legal-body" style="max-width:720px">
+    <p>StudyHub collects information in two ways: (1) information you voluntarily submit through the Contact Form or Feedback Form, and (2) information tied to an account, if you choose to create one.</p>
+    <h2>If you create an account</h2>
+    <p>Creating an account is optional — all core calculators still work without one. If you do sign up, we store your email address (for login) and any data you choose to save to your account, such as saved GPA semesters and exam countdown entries. This data is stored securely and is only accessible to you when signed in.</p>
+    <h2>If you don't create an account</h2>
+    <p>Guest use of the GPA Calculator, CGPA Calculator, and Exam Countdown keeps your data only in your own browser (local storage) — it isn't sent to us or stored on our servers.</p>
+    <h2>What we may use</h2>
+    <p>Essential cookies to run the site, Google Analytics to understand traffic, and Google AdSense (when enabled) to display relevant ads.</p>
+    <h2>What we don't do</h2>
+    <p>We do not sell your personal information, and account data is never shared with third parties beyond what's needed to operate the site (e.g. our database provider).</p>
+    <h2>Retention & contact</h2>
+    <p>Contact/feedback submissions are retained only as long as needed to respond to you. Account data is retained until you delete your account or request removal. Questions about privacy can be sent to bariboremmanuel83@gmail.com.</p>
+  </div>
+</section>
+<section class="view" id="view-terms">
+  <span class="eyebrow">Legal</span><h2 class="section-title">Terms of Service</h2>
+  <div class="legal-body" style="max-width:720px">
+    <h2>Acceptance</h2><p>By using StudyHub, you agree to these terms.</p>
+    <h2>Accounts</h2><p>Creating an account is optional. You're responsible for keeping your login credentials secure and for all activity under your account. You may request account deletion at any time by contacting us.</p>
+    <h2>Acceptable use</h2><p>Don't disrupt the site, misuse the calculators, upload malicious content, attempt unauthorized access, or use the platform unlawfully.</p>
+    <h2>Intellectual property</h2><p>StudyHub's branding, design and content are ours unless stated otherwise; third-party resources belong to their owners.</p>
+    <h2>Liability</h2><p>StudyHub provides tools for convenience and isn't liable for incorrect entries, academic decisions made from results, third-party scholarship changes, or technical interruptions.</p>
+  </div>
+</section>
+<section class="view" id="view-cookies">
+  <span class="eyebrow">Legal</span><h2 class="section-title">Cookie Policy</h2>
+  <div class="legal-body" style="max-width:720px">
+    <p>StudyHub uses cookies to improve performance, remember preferences like Dark Mode, measure traffic, and support advertising (when enabled). You can disable cookies in your browser, though some features may not work as intended.</p>
+  </div>
+</section>
+<section class="view" id="view-disclaimer">
+  <span class="eyebrow">Legal</span><h2 class="section-title">Disclaimer</h2>
+  <div class="legal-body" style="max-width:720px">
+    <ul>
+      <li>GPA and CGPA results are estimates based solely on data you enter.</li>
+      <li>Always verify official results with your institution.</li>
+      <li>Scholarship information can change — confirm details on the official provider's site before applying.</li>
+      <li>StudyHub doesn't represent any university or scholarship body unless stated.</li>
+    </ul>
+  </div>
+</section>
+<section class="view" id="view-accessibility">
+  <span class="eyebrow">Legal</span><h2 class="section-title">Accessibility Statement</h2>
+  <div class="legal-body" style="max-width:720px">
+    <p>StudyHub aims to support keyboard navigation, readable fonts, sufficient color contrast, and usability across desktop, tablet and mobile. We're improving this continuously — feedback is welcome at bariboremmanuel83@gmail.com.</p>
+  </div>
+</section>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <h3 id="authTitle">Sign in</h3>
+    <div class="auth-tabs">
+      <button class="active" id="authTabSignin" onclick="switchAuthTab('signin')">Sign In</button>
+      <button id="authTabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <input type="email" id="authEmail" placeholder="Email address">
+    <div class="pw-field">
+      <input type="password" id="authPassword" placeholder="Password">
+      <button type="button" class="pw-toggle" id="pwToggleBtn" onclick="togglePasswordVisibility()" aria-label="Show password">
+        <svg id="pwIconEye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="pwIconEyeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.6 21.6 0 0 1 5.06-6.06M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 8 11 8a21.6 21.6 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+    </div>
+    <button class="btn-sm primary" style="width:100%" onclick="submitAuth()" id="authSubmitBtn">Sign In</button>
+    <p class="note" id="forgotPasswordLink" style="text-align:right;margin-top:6px"><a onclick="showForgotPassword()" style="text-decoration:underline;cursor:pointer">Forgot password?</a></p>
+    <div class="auth-msg" id="authMsg"></div>
+
+    <div id="forgotPasswordPanel" style="display:none">
+      <p class="note">Enter your email and we'll send you a link to reset your password.</p>
+      <input type="email" id="resetEmail" placeholder="Email address">
+      <button class="btn-sm primary" style="width:100%" onclick="sendPasswordReset()">Send Reset Link</button>
+      <p class="note" style="margin-top:8px"><a onclick="hideForgotPassword()" style="text-decoration:underline;cursor:pointer">← Back to sign in</a></p>
+      <div class="auth-msg" id="resetMsg"></div>
+    </div>
+
+    <div id="newPasswordPanel" style="display:none">
+      <p class="note">Enter a new password for your account.</p>
+      <input type="password" id="newPassword" placeholder="New password">
+      <button class="btn-sm primary" style="width:100%" onclick="setNewPassword()">Update Password</button>
+      <div class="auth-msg" id="newPasswordMsg"></div>
+    </div>
+
+    <div id="signedInPanel" style="display:none">
+      <p class="note" id="signedInEmail"></p>
+      <button class="btn-sm" style="width:100%" onclick="signOutUser()">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- STREAK -->
+<div class="modal-overlay" id="streakModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeStreakModal()">✕</button>
+    <h3>🔥 Streak</h3>
+    <p class="note" id="streakModalStatus" style="margin-bottom:14px"></p>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5">
+      Your streak ticks up automatically the first time you open StudyHub (or sign in) each day —
+      no need to tap anything to log it. Days are based on your device's local time. You get one free streak freeze per month:
+      if you miss a single day, your streak is protected once — miss more than one day in a row, or use your freeze already this month, and it resets to 1.
+    </p>
+  </div>
+</div>
+
+<!-- COOKIE CONSENT -->
+<div id="cookieBanner">
+  <p>StudyHub uses essential cookies to run the site, plus optional cookies for analytics and (when enabled) ads. <a onclick="go('cookies')" style="text-decoration:underline;cursor:pointer">Learn more</a>.</p>
+  <div class="btn-row">
+    <button class="btn-sm primary" onclick="cookieConsent(true)">Accept All</button>
+    <button class="btn-sm" onclick="cookieConsent(false)">Reject Non-Essential</button>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-wrap">
+    <div class="foot-col">
+      <div class="logo" style="margin-bottom:10px"><span class="logo-mark">SH</span> StudyHub</div>
+      <p style="color:var(--muted)">Everything a student needs in one place.</p>
+    </div>
+    <div class="foot-col"><h4>Navigate</h4>
+      <a onclick="go('home')">Home</a><a onclick="go('tools')">Academic Tools</a><a onclick="go('pomodoro')">Productivity</a><a onclick="go('scholarships')">Scholarships</a><a onclick="go('resources')">Resources</a>
+    </div>
+    <div class="foot-col"><h4>Guides</h4>
+      <a onclick="go('gpa-guide')">GPA Calculation Guide</a><a onclick="go('pomodoro-guide')">Pomodoro Technique Guide</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a onclick="go('privacy')">Privacy Policy</a><a onclick="go('terms')">Terms of Service</a><a onclick="go('cookies')">Cookie Policy</a><a onclick="go('disclaimer')">Disclaimer</a><a onclick="go('accessibility')">Accessibility</a>
+    </div>
+    <div class="foot-col"><h4>Contact</h4>
+      <p>bariboremmanuel83@gmail.com</p><p>@deegreat_manuel</p>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 StudyHub. All Rights Reserved.</span>
+    <span>Built for students, by a student.</span>
+  </div>
+</footer>
+
+<script>
+/* State needed by multiple sections below — must be declared first */
+let currentUser=null;
+let authMode='signin';
+
+/* ---------- NAV ---------- */
+const NAV_ITEMS = [
+  ['home','Home'],['tools','Academic Tools'],['pomodoro','Productivity'],
+  ['scholarships','Scholarships'],['resources','Resources'],['about','About'],['contact','Contact']
+];
+function buildNav(){
+  const links = document.getElementById('navLinks');
+  const mobile = document.getElementById('mobileMenu');
+  links.innerHTML=''; mobile.innerHTML='';
+  NAV_ITEMS.forEach(([id,label])=>{
+    const b1=document.createElement('button'); b1.className='tab'; b1.textContent=label; b1.onclick=()=>go(id);
+    b1.id='navtab-'+id; links.appendChild(b1);
+    const b2=document.createElement('button'); b2.className='tab'; b2.textContent=label; b2.onclick=()=>{go(id);document.getElementById('mobileMenu').classList.remove('open')};
+    mobile.appendChild(b2);
+  });
+}
+function go(id, _fromBack){
+  if(!_fromBack && id!==currentView){ navHistory.push(currentView); }
+  currentView=id;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const target=document.getElementById('view-'+id);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const active=document.getElementById('navtab-'+id);
+  if(active) active.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let navHistory=[];
+let currentView='home';
+function goBack(){
+  const prev = navHistory.pop() || 'home';
+  go(prev, true);
+}
+document.getElementById('hambBtn').onclick=()=>document.getElementById('mobileMenu').classList.toggle('open');
+buildNav();
+
+/* Inject a Back button into the top of every page except Home */
+document.querySelectorAll('.view').forEach(v=>{
+  if(v.id==='view-home') return;
+  const btn=document.createElement('button');
+  btn.className='back-btn';
+  btn.innerHTML='← Back';
+  btn.onclick=goBack;
+  v.insertBefore(btn, v.firstChild);
+});
+
+/* ---------- THEME ---------- */
+let theme = 'light';
+function applyTheme(){
+  document.documentElement.classList.toggle('dark', theme==='dark');
+  document.getElementById('themeBtn').textContent = theme==='dark' ? '☀️' : '🌙';
+}
+document.getElementById('themeBtn').onclick=()=>{ theme = theme==='dark'?'light':'dark'; applyTheme(); };
+applyTheme();
+
+/* ---------- TOOLS DATA ---------- */
+const TOOLS = [
+  {icon:'🎓',title:'GPA Calculator',desc:'Auto-calculate letter grades, grade points and semester GPA.',view:'gpa'},
+  {icon:'📊',title:'CGPA Calculator',desc:'Weighted cumulative GPA across two semesters.',view:'cgpa'},
+  {icon:'⏱️',title:'Pomodoro Timer',desc:'25-minute focus sessions with built-in breaks.',view:'pomodoro'},
+  {icon:'📅',title:'Exam Countdown',desc:'Track every exam, sorted by what\'s coming up next.',view:'exams'},
+  {icon:'🎗️',title:'Scholarships',desc:'Curated, filterable scholarship opportunities.',view:'scholarships'},
+];
+const MORE_TOOLS = [
+  {icon:'📐',title:'Grade Calculator',desc:'Coming soon — spec being finalized.'},
+  {icon:'💯',title:'Percentage Calculator',desc:'Coming soon — spec being finalized.'},
+  {icon:'🧮',title:'Credit Unit Calculator',desc:'Coming soon — spec being finalized.'},
+  {icon:'🔮',title:'Final Grade Predictor',desc:'Coming soon — spec being finalized.'},
+];
+function toolCard(t){
+  const el=document.createElement('div');
+  el.className='card tool-card';
+  el.onclick=()=> t.view && go(t.view);
+  el.innerHTML=`<div class="tool-icon">${t.icon}</div><h3>${t.title}</h3><p>${t.desc}</p>`;
+  return el;
+}
+const featuredGrid=document.getElementById('featuredGrid');
+TOOLS.forEach(t=>featuredGrid.appendChild(toolCard(t)));
+const allToolsGrid=document.getElementById('allToolsGrid');
+[...TOOLS.filter(t=>t.view!=='scholarships'),...MORE_TOOLS].forEach(t=>allToolsGrid.appendChild(toolCard(t)));
+
+/* ---------- FAQ ---------- */
+const FAQ = [
+  ['Is StudyHub free?','Yes. StudyHub is completely free to use.'],
+  ['Do I need an account?','No — every calculator works as a guest. Creating a free account is optional, and only needed if you want to save your GPA semesters or sync your exam countdowns across devices.'],
+  ['How accurate are the GPA/CGPA calculations?','Results depend entirely on the information you enter and the grading system you select.'],
+  ['Can I use StudyHub on my phone?','Yes — it\'s fully responsive and built mobile-first.'],
+  ['Does StudyHub store my academic information?','Only if you create an account and choose to save something (like a semester or exam date) — that data is then stored securely and tied to your account. If you use the tools as a guest, your data stays only in your own browser.'],
+];
+const faqPreview=document.getElementById('faqPreview');
+FAQ.forEach(([q,a])=>{
+  const item=document.createElement('div'); item.className='faq-item';
+  item.innerHTML=`<button class="faq-q" onclick="this.parentElement.classList.toggle('open')">${q}<span>+</span></button><div class="faq-a">${a}</div>`;
+  faqPreview.appendChild(item);
+});
+
+/* ---------- GPA CALCULATOR ---------- */
+let scale=5;
+let courses=[];
+let courseId=0;
+const SCALE5=[[70,100,'A',5.0],[60,69,'B',4.0],[50,59,'C',3.0],[45,49,'D',2.0],[40,44,'E',1.0],[0,39,'F',0.0]];
+const SCALE4=[[70,100,'A',4.0],[60,69,'B',3.0],[50,59,'C',2.0],[45,49,'D',1.0],[40,44,'E',0.0],[0,39,'F',0.0]];
+function gradeFor(total){
+  const table = scale===5?SCALE5:SCALE4;
+  for(const [lo,hi,letter,gp] of table){ if(total>=lo && total<=hi) return {letter,gp}; }
+  return {letter:'-',gp:0};
+}
+function setScale(s){
+  scale=s;
+  document.getElementById('scale5').classList.toggle('active',s===5);
+  document.getElementById('scale4').classList.toggle('active',s===4);
+  renderGpa();
+}
+function addCourse(){
+  courseId++;
+  courses.push({id:courseId,title:'',code:'',cu:'',test:'',exam:''});
+  renderGpa();
+}
+function resetGpa(){ courses=[]; addCourse(); }
+function updateCourse(id,field,val){
+  const c=courses.find(c=>c.id===id); if(c) c[field]=val;
+  renderGpa();
+}
+function removeCourse(id){ courses=courses.filter(c=>c.id!==id); renderGpa(); }
+function renderGpa(){
+  const rows=document.getElementById('gpaRows');
+  rows.innerHTML='';
+  courses.forEach(c=>{
+    const row=document.createElement('div'); row.className='field-row';
+    row.innerHTML=`
+      <input placeholder="Course title" value="${c.title}" oninput="updateCourse(${c.id},'title',this.value)">
+      <input placeholder="Code" value="${c.code}" oninput="updateCourse(${c.id},'code',this.value)">
+      <input type="number" placeholder="Credit Unit" value="${c.cu}" oninput="updateCourse(${c.id},'cu',this.value)">
+      <input type="number" placeholder="Test /30" max="30" value="${c.test}" oninput="updateCourse(${c.id},'test',this.value)">
+      <input type="number" placeholder="Exam /70" max="70" value="${c.exam}" oninput="updateCourse(${c.id},'exam',this.value)">
+      <button class="rmv" onclick="removeCourse(${c.id})" title="Remove">✕</button>`;
+    rows.appendChild(row);
+  });
+
+  let totalCU=0, totalQP=0, invalid=false;
+  const tableRows = courses.map(c=>{
+    const cu=parseFloat(c.cu)||0, test=parseFloat(c.test)||0, exam=parseFloat(c.exam)||0;
+    if(test>30 || exam>70 || test<0 || exam<0) invalid=true;
+    const total=test+exam;
+    const {letter,gp}=gradeFor(total);
+    const qp=cu*gp;
+    totalCU+=cu; totalQP+=qp;
+    return `<tr><td class="mono">${c.title||'—'}</td><td class="mono">${c.code||'—'}</td><td>${cu}</td><td>${test}</td><td>${exam}</td><td>${total}</td><td><span class="grade-pill">${letter}</span></td><td>${gp.toFixed(1)}</td><td>${qp.toFixed(1)}</td></tr>`;
+  }).join('');
+
+  document.getElementById('gpaTableWrap').innerHTML = courses.length ? `
+    <table><thead><tr><th>Course</th><th>Code</th><th>CU</th><th>Test</th><th>Exam</th><th>Total</th><th>Grade</th><th>GP</th><th>QP</th></tr></thead>
+    <tbody>${tableRows}</tbody></table>` : '<p class="note">No courses yet — click "Add Course" to start.</p>';
+
+  const gpa = totalCU>0 ? (totalQP/totalCU) : 0;
+  lastGpaResult = {totalCU, totalQP, gpa, scale};
+  document.getElementById('gpaSummary').innerHTML = `
+    <div class="summary-item"><div class="num">${totalCU}</div><div class="lbl">Total Credit Units</div></div>
+    <div class="summary-item"><div class="num">${totalQP.toFixed(1)}</div><div class="lbl">Total Quality Points</div></div>
+    <div class="summary-item"><div class="num" style="color:var(--sage)">${gpa.toFixed(2)}</div><div class="lbl">Semester GPA (/${scale.toFixed(1)})</div></div>
+    ${invalid?'<div class="warn" style="width:100%">Test score must be 0–30 and Exam score 0–70. Check your entries.</div>':''}
+  `;
+  renderGpaSaveArea();
+}
+let lastGpaResult={totalCU:0,totalQP:0,gpa:0,scale:5};
+function renderGpaSaveArea(){
+  const area=document.getElementById('gpaSaveArea');
+  if(!area) return;
+  if(!currentUser){
+    area.innerHTML='<p class="note">Sign in to save this semester to your account and pick it up on any device.</p>';
+    return;
+  }
+  area.innerHTML=`
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input type="text" id="semesterLabel" placeholder="Label this semester (e.g. 200 Level, First Semester)" style="flex:1;min-width:220px">
+      <button class="btn-sm primary" onclick="saveSemester()">Save Semester</button>
+    </div>
+    <div class="auth-msg" id="saveSemesterMsg"></div>`;
+}
+async function saveSemester(){
+  if(!currentUser || !supabaseClient) return;
+  const label=document.getElementById('semesterLabel').value.trim() || 'Untitled Semester';
+  const msg=document.getElementById('saveSemesterMsg');
+  const { error } = await supabaseClient.from('saved_semesters').insert({
+    user_id: currentUser.id,
+    label,
+    scale: lastGpaResult.scale,
+    courses: courses.map(c=>({title:c.title,code:c.code,cu:c.cu,test:c.test,exam:c.exam})),
+    total_cu: lastGpaResult.totalCU,
+    total_qp: lastGpaResult.totalQP,
+    gpa: lastGpaResult.gpa
+  });
+  msg.className='auth-msg '+(error?'error':'success');
+  msg.textContent = error ? 'Could not save — try again.' : 'Semester saved.';
+  if(!error) loadSavedSemesters();
+}
+async function loadSavedSemesters(){
+  const panel=document.getElementById('savedSemestersPanel');
+  const list=document.getElementById('savedSemestersList');
+  if(!currentUser || !supabaseClient){ panel.style.display='none'; return; }
+  const { data, error } = await supabaseClient.from('saved_semesters')
+    .select('*').eq('user_id', currentUser.id).order('created_at',{ascending:false});
+  if(error || !data || !data.length){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  list.innerHTML = data.map(s=>`
+    <div class="exam-card">
+      <div><strong>${s.label}</strong><br><span class="note">GPA ${Number(s.gpa).toFixed(2)} · ${s.total_cu} CU · ${new Date(s.created_at).toLocaleDateString()}</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" onclick='loadSemesterIntoCalculator(${JSON.stringify(s.courses)}, ${s.scale})'>Load</button>
+        <button class="rmv" onclick="deleteSemester('${s.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+function loadSemesterIntoCalculator(savedCourses, savedScale){
+  courses = savedCourses.map(c=>({...c, id:++courseId}));
+  setScale(savedScale);
+  go('gpa');
+}
+async function deleteSemester(id){
+  if(!supabaseClient) return;
+  await supabaseClient.from('saved_semesters').delete().eq('id', id);
+  loadSavedSemesters();
+}
+addCourse();
+
+/* ---------- CGPA CALCULATOR ---------- */
+function calcCgpa(){
+  const s1qp=parseFloat(document.getElementById('s1qp').value)||0;
+  const s1cu=parseFloat(document.getElementById('s1cu').value)||0;
+  const s2qp=parseFloat(document.getElementById('s2qp').value)||0;
+  const s2cu=parseFloat(document.getElementById('s2cu').value)||0;
+  const totalCU=s1cu+s2cu, totalQP=s1qp+s2qp;
+  const cgpa= totalCU>0 ? totalQP/totalCU : 0;
+  document.getElementById('cgpaResult').innerHTML = `
+    <div class="summary-band">
+      <div class="summary-item"><div class="num">${totalCU}</div><div class="lbl">Combined Credit Units</div></div>
+      <div class="summary-item"><div class="num">${totalQP.toFixed(1)}</div><div class="lbl">Combined Quality Points</div></div>
+      <div class="summary-item"><div class="num" style="color:var(--sage)">${cgpa.toFixed(2)}</div><div class="lbl">Final CGPA</div></div>
+    </div>`;
+}
+function resetCgpa(){
+  ['s1qp','s1cu','s2qp','s2cu'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cgpaResult').innerHTML='';
+}
+
+/* ---------- POMODORO ---------- */
+const POMO_DURATIONS={focus:25*60, short:5*60, long:15*60};
+let pomoMode='focus', pomoRemaining=POMO_DURATIONS.focus, pomoTimer=null, pomoRunning=false;
+function setPomoMode(mode){
+  pomoMode=mode; pomoRunning=false; clearInterval(pomoTimer);
+  pomoRemaining=POMO_DURATIONS[mode];
+  ['Focus','Short','Long'].forEach(m=>document.getElementById('mode'+m).classList.remove('active'));
+  document.getElementById('mode'+(mode==='focus'?'Focus':mode==='short'?'Short':'Long')).classList.add('active');
+  document.getElementById('pomoModeLabel').textContent = mode==='focus'?'FOCUS':mode==='short'?'SHORT BREAK':'LONG BREAK';
+  renderPomo();
+}
+function renderPomo(){
+  const m=Math.floor(pomoRemaining/60), s=pomoRemaining%60;
+  document.getElementById('pomoTime').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function pomoStart(){
+  if(pomoRunning) return;
+  pomoRunning=true;
+  pomoTimer=setInterval(()=>{
+    pomoRemaining--;
+    if(pomoRemaining<=0){
+      clearInterval(pomoTimer); pomoRunning=false;
+      try{ new AudioContext(); }catch(e){}
+      alert((pomoMode==='focus'?'Focus session':'Break')+' complete!');
+      const next = pomoMode==='focus' ? 'short' : 'focus';
+      setPomoMode(next);
+      return;
+    }
+    renderPomo();
+  },1000);
+}
+function pomoPause(){ pomoRunning=false; clearInterval(pomoTimer); }
+function pomoReset(){ pomoRunning=false; clearInterval(pomoTimer); pomoRemaining=POMO_DURATIONS[pomoMode]; renderPomo(); }
+renderPomo();
+
+/* ---------- STREAK ---------- */
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dateOffsetStr(daysAgo){ const d=new Date(); d.setDate(d.getDate()-daysAgo); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function yesterdayStr(){ return dateOffsetStr(1); }
+function currentMonthStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function computeNextStreak(current, lastDate, freezeUsedMonth){
+  const today = todayStr();
+  if(lastDate === today) return {current, lastDate: today, changed:false, freezeUsed:false, freezeUsedMonth};
+  if(lastDate === yesterdayStr()){
+    return {current: current+1, lastDate: today, changed:true, freezeUsed:false, freezeUsedMonth};
+  }
+  const missedOneDay = lastDate === dateOffsetStr(2);
+  const freezeAvailable = freezeUsedMonth !== currentMonthStr();
+  if(missedOneDay && freezeAvailable && current>0){
+    return {current, lastDate: today, changed:true, freezeUsed:true, freezeUsedMonth: currentMonthStr()};
+  }
+  return {current: 1, lastDate: today, changed:true, freezeUsed:false, freezeUsedMonth};
+}
+function renderStreak(n, loggedToday){
+  document.getElementById('streakCount').textContent = n;
+  const badge = document.getElementById('streakBadge');
+  badge.classList.toggle('lit', n>0);
+  badge.classList.toggle('done', !!loggedToday);
+  badge.title = 'Tap to see how streaks work';
+}
+async function recordStreakActivity(){
+  if(currentUser && supabaseClient){
+    const { data, error: selErr } = await supabaseClient.from('user_streaks').select('*').eq('user_id', currentUser.id).maybeSingle();
+    if(selErr){ console.error('Streak fetch failed:', selErr); alert('Streak fetch failed: '+selErr.message); return; }
+    const cur = data ? data.current_streak : 0;
+    const longest = data ? data.longest_streak : 0;
+    const lastDate = data ? data.last_active_date : null;
+    const freezeUsedMonth = data ? data.freeze_used_month : null;
+    const result = computeNextStreak(cur, lastDate, freezeUsedMonth);
+    if(!result.changed){ renderStreak(result.current, true); return; }
+    const { error: upErr } = await supabaseClient.from('user_streaks').upsert({
+      user_id: currentUser.id,
+      current_streak: result.current,
+      longest_streak: Math.max(longest, result.current),
+      last_active_date: result.lastDate,
+      freeze_used_month: result.freezeUsedMonth
+    });
+    if(upErr){ console.error('Streak save failed:', upErr); alert('Streak save failed: '+upErr.message); return; }
+    renderStreak(result.current, true);
+    if(result.freezeUsed) alert('You missed a day, but your free monthly streak freeze kept your '+result.current+' day streak alive! 🧊🔥');
+  } else {
+    const stored = JSON.parse(localStorage.getItem('studyhub_streak')||'{"current":0,"longest":0,"lastDate":null,"freezeUsedMonth":null}');
+    const result = computeNextStreak(stored.current, stored.lastDate, stored.freezeUsedMonth);
+    if(!result.changed){ renderStreak(result.current, true); return; }
+    stored.current = result.current;
+    stored.longest = Math.max(stored.longest||0, result.current);
+    stored.lastDate = result.lastDate;
+    stored.freezeUsedMonth = result.freezeUsedMonth;
+    localStorage.setItem('studyhub_streak', JSON.stringify(stored));
+    renderStreak(result.current, true);
+    if(result.freezeUsed) alert('You missed a day, but your free monthly streak freeze kept your '+result.current+' day streak alive! 🧊🔥');
+  }
+}
+function updateStreakModalUI(){
+  const n = parseInt(document.getElementById('streakCount').textContent,10) || 0;
+  const loggedToday = document.getElementById('streakBadge').classList.contains('done');
+  const statusEl = document.getElementById('streakModalStatus');
+  if(loggedToday){
+    statusEl.textContent = n>0 ? `You're on a ${n} day streak — logged today ✅` : 'Logged today ✅';
+  } else {
+    statusEl.textContent = n>0 ? `You're on a ${n} day streak.` : "You don't have a streak yet — open the app again tomorrow to start one.";
+  }
+}
+function openStreakModal(){
+  updateStreakModalUI();
+  document.getElementById('streakModal').classList.add('open');
+}
+function closeStreakModal(){
+  document.getElementById('streakModal').classList.remove('open');
+}
+
+/* ---------- EXAM COUNTDOWN ---------- */
+let exams=JSON.parse(localStorage.getItem('studyhub_exams')||'[]');
+function saveExams(){ localStorage.setItem('studyhub_exams', JSON.stringify(exams)); }
+async function loadExamsFromAccount(){
+  if(!currentUser || !supabaseClient) return;
+  const { data, error } = await supabaseClient.from('user_exams')
+    .select('*').eq('user_id', currentUser.id).order('exam_datetime',{ascending:true});
+  if(!error && data){
+    exams = data.map(e=>({id:e.id, course:e.course, code:e.code, datetime:e.exam_datetime, remote:true}));
+    renderExams();
+  }
+}
+async function addExam(){
+  const course=document.getElementById('examCourse').value.trim();
+  const code=document.getElementById('examCode').value.trim();
+  const date=document.getElementById('examDate').value;
+  const time=document.getElementById('examTime').value || '09:00';
+  if(!course || !date) return alert('Please enter a course title and exam date.');
+  const datetime = date+'T'+time;
+
+  if(currentUser && supabaseClient){
+    const { data, error } = await supabaseClient.from('user_exams')
+      .insert({user_id:currentUser.id, course, code, exam_datetime:datetime}).select();
+    if(!error && data && data[0]) exams.push({id:data[0].id, course, code, datetime, remote:true});
+  } else {
+    exams.push({id:Date.now(),course,code,datetime});
+    saveExams();
+  }
+  document.getElementById('examCourse').value=''; document.getElementById('examCode').value='';
+  document.getElementById('examDate').value=''; document.getElementById('examTime').value='';
+  renderExams();
+}
+async function deleteExam(id){
+  const target = exams.find(e=>String(e.id)===String(id));
+  exams=exams.filter(e=>String(e.id)!==String(id));
+  if(target && target.remote && supabaseClient){
+    await supabaseClient.from('user_exams').delete().eq('id', id);
+  } else {
+    saveExams();
+  }
+  renderExams();
+}
+function renderExams(){
+  const now=new Date();
+  const upcoming = exams.filter(e=>new Date(e.datetime)>now).sort((a,b)=>new Date(a.datetime)-new Date(b.datetime));
+  const completed = exams.filter(e=>new Date(e.datetime)<=now);
+  const render=(list,empty)=> list.length ? list.map(e=>{
+    const diff=Math.max(0,new Date(e.datetime)-now);
+    const d=Math.floor(diff/86400000), h=Math.floor(diff/3600000)%24, m=Math.floor(diff/60000)%60, s=Math.floor(diff/1000)%60;
+    return `<div class="exam-card">
+      <div><strong>${e.course}</strong><br><span class="note">${e.code||''} · ${new Date(e.datetime).toLocaleString()}</span></div>
+      <div class="exam-timeblock">
+        <div><div class="n">${d}</div><div class="l">days</div></div>
+        <div><div class="n">${h}</div><div class="l">hrs</div></div>
+        <div><div class="n">${m}</div><div class="l">min</div></div>
+        <div><div class="n">${s}</div><div class="l">sec</div></div>
+      </div>
+      <button class="rmv" onclick="deleteExam('${e.id}')">✕</button>
+    </div>`;
+  }).join('') : `<p class="note">${empty}</p>`;
+  document.getElementById('examUpcoming').innerHTML = render(upcoming,'No upcoming exams — add one above.');
+  document.getElementById('examCompleted').innerHTML = render(completed,'Nothing here yet.');
+}
+setInterval(()=>{ if(document.getElementById('view-exams').classList.contains('active')) renderExams(); },1000);
+renderExams();
+
+/* ---------- SCHOLARSHIPS ---------- */
+// Fallback list — only used if the database isn't reachable yet
+// (backend not configured, or offline). Once scholarships-setup.sql has
+// been run, the live list comes from your Supabase "scholarships" table
+// and can be edited anytime from Supabase Dashboard → Table Editor.
+const FALLBACK_SCHOLARSHIPS=[
+  {name:'Commonwealth Shared Scholarships',country:'UK',funding:'Fully Funded',level:'Postgraduate',deadline:'2026-12-15',desc:'Funds Master\'s study in the UK for students from developing Commonwealth countries.',link:'https://cscuk.fcdo.gov.uk/'},
+  {name:'DAAD Scholarships',country:'Germany',funding:'Fully Funded',level:'Postgraduate',deadline:'2026-10-31',desc:'German academic exchange service funding for international postgraduate study.',link:'https://www.daad.de/en/'},
+  {name:'Chevening Scholarships',country:'UK',funding:'Fully Funded',level:'Postgraduate',deadline:'2026-11-05',desc:'UK government global scholarship for future leaders to study a Master\'s degree.',link:'https://www.chevening.org/'},
+  {name:'MTN Foundation Scholarship',country:'Nigeria',funding:'Partially Funded',level:'Undergraduate',deadline:'2026-09-20',desc:'Support for undergraduates in Nigerian tertiary institutions.',link:'https://www.mtnonline.com/mtn-foundation/'},
+  {name:'Mastercard Foundation Scholars Program',country:'Multiple',funding:'Fully Funded',level:'Undergraduate',deadline:'2026-08-30',desc:'Comprehensive scholarships for academically talented but economically disadvantaged students.',link:'https://mastercardfdn.org/'},
+  {name:'Erasmus Mundus Joint Master Degrees',country:'EU',funding:'Fully Funded',level:'Postgraduate',deadline:'2027-01-15',desc:'Study across multiple European universities on one integrated Master\'s program.',link:'https://education.ec.europa.eu/'},
+];
+let SCHOLARSHIPS = FALLBACK_SCHOLARSHIPS;
+async function loadScholarships(){
+  if(supabaseClient){
+    const { data, error } = await supabaseClient.from('scholarships').select('*').order('deadline',{ascending:true});
+    if(!error && data && data.length){
+      SCHOLARSHIPS = data.map(s=>({name:s.name, country:s.country, funding:s.funding, level:s.level, deadline:s.deadline, desc:s.description, link:s.link}));
+    }
+  }
+  populateScholarFilters();
+  renderScholarships();
+}
+function populateScholarFilters(){
+  const sel=document.getElementById('scholarCountry');
+  sel.innerHTML='<option value="">All countries</option>';
+  const countries=[...new Set(SCHOLARSHIPS.map(s=>s.country))];
+  countries.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+}
+function renderScholarships(){
+  const q=document.getElementById('scholarSearch').value.toLowerCase();
+  const country=document.getElementById('scholarCountry').value;
+  const level=document.getElementById('scholarLevel').value;
+  const funding=document.getElementById('scholarFunding').value;
+  const grid=document.getElementById('scholarGrid');
+  const filtered=SCHOLARSHIPS.filter(s=>
+    (!q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)) &&
+    (!country || s.country===country) && (!level || s.level===level) && (!funding || s.funding===funding)
+  );
+  grid.innerHTML = filtered.map(s=>`
+    <div class="card scholar-card">
+      <h3 style="margin:0 0 6px">${s.name}</h3>
+      <p class="note" style="margin:0 0 8px">${s.desc}</p>
+      <div class="tag-row">
+        <span class="tag">${s.country}</span><span class="tag">${s.level}</span>
+        <span class="tag ${s.funding==='Fully Funded'?'funded':''}">${s.funding}</span>
+      </div>
+      <div class="deadline">Deadline: ${new Date(s.deadline).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div>
+      <a href="${s.link}" target="_blank" rel="noopener"><button class="btn-sm primary" style="margin-top:12px">Apply on official site →</button></a>
+    </div>`).join('') || '<p class="note">No scholarships match your filters.</p>';
+}
+loadScholarships();
+
+
+/* ---------- RESOURCES ---------- */
+const RESOURCES=[
+  {title:'roadmap.sh',cat:'Programming',desc:'Community-built, step-by-step roadmaps for over 30 developer paths — useful when you know you want to learn a skill but aren\'t sure what order to learn it in.',link:'https://roadmap.sh'},
+  {title:'freeCodeCamp',cat:'Free Courses',desc:'A full coding curriculum with real certifications, entirely free — a solid starting point if you\'re teaching yourself to code alongside your degree.',link:'https://www.freecodecamp.org'},
+  {title:'Coursera',cat:'Learning Platforms',desc:'University-backed courses on nearly every subject, many of which can be audited for free — useful for going deeper on a topic your own course only covers briefly.',link:'https://www.coursera.org'},
+  {title:'Notion Student Plan',cat:'Productivity',desc:'A free, flexible workspace for notes, planning, and organizing coursework — worth it once spreadsheets and scattered notes apps stop scaling.',link:'https://www.notion.so/students'},
+  {title:'GitHub Student Developer Pack',cat:'Student Discounts',desc:'Free access to a large bundle of developer tools and services while you\'re a verified student — genuinely worth claiming even if you\'re not sure you\'ll use everything in it yet.',link:'https://education.github.com/pack'},
+];
+document.getElementById('resourceGrid').innerHTML = RESOURCES.map(r=>`
+  <div class="card">
+    <div class="tag" style="margin-bottom:10px;display:inline-block">${r.cat}</div>
+    <h3 style="margin:0 0 6px">${r.title}</h3>
+    <p class="note" style="margin:0 0 12px">${r.desc}</p>
+    <a href="${r.link}" target="_blank" rel="noopener" class="btn-sm" style="display:inline-block;text-decoration:none">Visit →</a>
+  </div>`).join('');
+
+/* ---------- COOKIE CONSENT ---------- */
+function cookieConsent(accepted){
+  localStorage.setItem('studyhub_cookie_consent', accepted ? 'accepted' : 'rejected');
+  document.getElementById('cookieBanner').classList.remove('show');
+  // Once AdSense is live: only load/request ads here if accepted === true.
+}
+(function initCookieBanner(){
+  if(!localStorage.getItem('studyhub_cookie_consent')){
+    document.getElementById('cookieBanner').classList.add('show');
+  }
+})();
+
+/* ---------- FORMS ---------- */
+async function submitContact(btn){
+  const name=document.getElementById('cfName').value.trim();
+  const email=document.getElementById('cfEmail').value.trim();
+  const subject=document.getElementById('cfSubject').value.trim();
+  const message=document.getElementById('cfMessage').value.trim();
+  const msg=document.getElementById('cfMsg');
+  if(!name || !email || !message){ msg.className='auth-msg error'; msg.textContent='Please fill in your name, email and message.'; return; }
+  if(!supabaseClient){ msg.className='auth-msg error'; msg.textContent='Backend not configured yet.'; return; }
+  btn.disabled=true; btn.textContent='Sending...';
+  const { error } = await supabaseClient.from('contact_messages').insert({name,email,subject,message});
+  btn.disabled=false; btn.textContent='Send Message';
+  if(error){ msg.className='auth-msg error'; msg.textContent='Something went wrong — try again.'; return; }
+  msg.className='auth-msg success'; msg.textContent="Message sent — we'll reply soon.";
+  ['cfName','cfEmail','cfSubject','cfMessage'].forEach(id=>document.getElementById(id).value='');
+}
+async function submitFeedback(btn){
+  const name=document.getElementById('fbName').value.trim();
+  const email=document.getElementById('fbEmail').value.trim();
+  const category=document.getElementById('fbCategory').value;
+  const message=document.getElementById('fbMessage').value.trim();
+  const msg=document.getElementById('fbMsg');
+  if(!message){ msg.className='auth-msg error'; msg.textContent='Please enter your feedback.'; return; }
+  if(!supabaseClient){ msg.className='auth-msg error'; msg.textContent='Backend not configured yet.'; return; }
+  btn.disabled=true; btn.textContent='Sending...';
+  const { error } = await supabaseClient.from('feedback_messages').insert({name,email,category,message});
+  btn.disabled=false; btn.textContent='Submit Feedback';
+  if(error){ msg.className='auth-msg error'; msg.textContent='Something went wrong — try again.'; return; }
+  msg.className='auth-msg success'; msg.textContent='Thanks — feedback received.';
+  document.getElementById('fbMessage').value='';
+}
+
+/* ---------- AUTH ---------- */
+function openAuthModal(){
+  document.getElementById('authModal').classList.add('open');
+  document.getElementById('authMsg').textContent='';
+  document.getElementById('authPassword').type='password';
+  document.getElementById('pwIconEye').style.display='block';
+  document.getElementById('pwIconEyeOff').style.display='none';
+  hideForgotPassword();
+  document.getElementById('newPasswordPanel').style.display='none';
+  if(currentUser){
+    document.getElementById('signedInPanel').style.display='block';
+    document.getElementById('signedInEmail').textContent='Signed in as '+currentUser.email;
+    document.querySelector('.auth-tabs').style.display='none';
+    document.getElementById('authEmail').style.display='none';
+    document.getElementById('authPassword').style.display='none';
+    document.getElementById('authSubmitBtn').style.display='none';
+    document.getElementById('forgotPasswordLink').style.display='none';
+  } else {
+    document.getElementById('signedInPanel').style.display='none';
+    document.querySelector('.auth-tabs').style.display='flex';
+    document.getElementById('authEmail').style.display='block';
+    document.getElementById('authPassword').style.display='block';
+    document.getElementById('authSubmitBtn').style.display='block';
+    document.getElementById('forgotPasswordLink').style.display='block';
+  }
+}
+function closeAuthModal(){ document.getElementById('authModal').classList.remove('open'); }
+function togglePasswordVisibility(){
+  const pw=document.getElementById('authPassword');
+  const eye=document.getElementById('pwIconEye');
+  const eyeOff=document.getElementById('pwIconEyeOff');
+  const btn=document.getElementById('pwToggleBtn');
+  const showing = pw.type === 'text';
+  pw.type = showing ? 'password' : 'text';
+  eye.style.display = showing ? 'block' : 'none';
+  eyeOff.style.display = showing ? 'none' : 'block';
+  btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+}
+function switchAuthTab(mode){
+  authMode=mode;
+  document.getElementById('authTabSignin').classList.toggle('active', mode==='signin');
+  document.getElementById('authTabSignup').classList.toggle('active', mode==='signup');
+  document.getElementById('authTitle').textContent = mode==='signin' ? 'Sign in' : 'Create an account';
+  document.getElementById('authSubmitBtn').textContent = mode==='signin' ? 'Sign In' : 'Sign Up';
+  document.getElementById('forgotPasswordLink').style.display = mode==='signin' ? 'block' : 'none';
+}
+function showForgotPassword(){
+  document.getElementById('authTitle').textContent='Reset password';
+  document.querySelector('.auth-tabs').style.display='none';
+  document.getElementById('authEmail').style.display='none';
+  document.getElementById('authPassword').style.display='none';
+  document.getElementById('authSubmitBtn').style.display='none';
+  document.getElementById('forgotPasswordLink').style.display='none';
+  document.getElementById('authMsg').textContent='';
+  document.getElementById('resetEmail').value=document.getElementById('authEmail').value;
+  document.getElementById('resetMsg').textContent='';
+  document.getElementById('forgotPasswordPanel').style.display='block';
+}
+function hideForgotPassword(){
+  document.getElementById('forgotPasswordPanel').style.display='none';
+  document.getElementById('authTitle').textContent = authMode==='signin' ? 'Sign in' : 'Create an account';
+  document.querySelector('.auth-tabs').style.display='flex';
+  document.getElementById('authEmail').style.display='block';
+  document.getElementById('authPassword').style.display='block';
+  document.getElementById('authSubmitBtn').style.display='block';
+  document.getElementById('forgotPasswordLink').style.display = authMode==='signin' ? 'block' : 'none';
+}
+async function sendPasswordReset(){
+  const msg=document.getElementById('resetMsg');
+  const email=document.getElementById('resetEmail').value.trim();
+  if(!email){ msg.className='auth-msg error'; msg.textContent='Enter your email address.'; return; }
+  if(!supabaseClient){ msg.className='auth-msg error'; msg.textContent='Backend not reachable.'; return; }
+  msg.className='auth-msg'; msg.textContent='Sending...';
+  try{
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+    if(error){ msg.className='auth-msg error'; msg.textContent=error.message; return; }
+    msg.className='auth-msg success'; msg.textContent='Check your email for a reset link.';
+  } catch(err){
+    msg.className='auth-msg error'; msg.textContent='Something went wrong — try again.';
+  }
+}
+async function setNewPassword(){
+  const msg=document.getElementById('newPasswordMsg');
+  const password=document.getElementById('newPassword').value;
+  if(!password || password.length<6){ msg.className='auth-msg error'; msg.textContent='Password must be at least 6 characters.'; return; }
+  if(!supabaseClient){ msg.className='auth-msg error'; msg.textContent='Backend not reachable.'; return; }
+  msg.className='auth-msg'; msg.textContent='Updating...';
+  try{
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    if(error){ msg.className='auth-msg error'; msg.textContent=error.message; return; }
+    msg.className='auth-msg success'; msg.textContent='Password updated — you can sign in with it now.';
+    setTimeout(()=>{ closeAuthModal(); }, 1800);
+  } catch(err){
+    msg.className='auth-msg error'; msg.textContent='Something went wrong — try again.';
+  }
+}
+// If this page was opened from a password-reset email link, Supabase adds
+// #type=recovery to the URL — show the "set new password" panel directly.
+if (window.location.hash.includes('type=recovery')) {
+  window.addEventListener('load', () => {
+    openAuthModal();
+    document.querySelector('.auth-tabs').style.display='none';
+    document.getElementById('authEmail').style.display='none';
+    document.getElementById('authPassword').style.display='none';
+    document.getElementById('authSubmitBtn').style.display='none';
+    document.getElementById('forgotPasswordLink').style.display='none';
+    document.getElementById('authTitle').textContent='Set a new password';
+    document.getElementById('newPasswordPanel').style.display='block';
+  });
+}
+async function submitAuth(){
+  const msg=document.getElementById('authMsg');
+  if(typeof supabaseClient === 'undefined' || !supabaseClient){
+    msg.className='auth-msg error';
+    msg.textContent='Backend not reachable — check your internet connection and try again.';
+    return;
+  }
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  if(!email || !password){ msg.className='auth-msg error'; msg.textContent='Enter an email and password.'; return; }
+  msg.textContent='Working...'; msg.className='auth-msg';
+  try{
+    const { data, error } = authMode==='signin'
+      ? await supabaseClient.auth.signInWithPassword({email,password})
+      : await supabaseClient.auth.signUp({email,password});
+    if(error){ msg.className='auth-msg error'; msg.textContent=error.message; return; }
+    if(authMode==='signup' && !data.session){
+      msg.className='auth-msg success'; msg.textContent='Check your email to confirm your account.'; return;
+    }
+    closeAuthModal();
+  } catch(err){
+    msg.className='auth-msg error';
+    msg.textContent='Something went wrong: '+(err && err.message ? err.message : 'unknown error');
+  }
+}
+async function signOutUser(){
+  if(supabaseClient) await supabaseClient.auth.signOut();
+  closeAuthModal();
+}
+function updateAuthUI(){
+  const btn=document.getElementById('accountBtn');
+  if(currentUser){
+    btn.textContent='🟢';
+    btn.title=currentUser.email;
+    btn.classList.remove('account-pill','signed-out');
+  } else {
+    btn.textContent='👤 Sign In';
+    btn.title='Sign in or create an account';
+    btn.classList.add('account-pill','signed-out');
+  }
+  renderGpaSaveArea();
+  loadSavedSemesters();
+  if(currentUser){ loadExamsFromAccount(); checkAdminStatus(); }
+  else {
+    exams=JSON.parse(localStorage.getItem('studyhub_exams')||'[]'); renderExams();
+    isAdmin=false; document.getElementById('adminBtn').style.display='none';
+  }
+  recordStreakActivity();
+}
+
+/* ---------- ADMIN ---------- */
+let isAdmin=false;
+function openAdminPanel(){
+  go('admin');
+  switchAdminTab('messages');
+}
+async function checkAdminStatus(){
+  if(!supabaseClient || !currentUser){ isAdmin=false; document.getElementById('adminBtn').style.display='none'; return; }
+  const { data, error } = await supabaseClient.from('profiles').select('is_admin').eq('id', currentUser.id).single();
+  isAdmin = !error && data && data.is_admin === true;
+  document.getElementById('adminBtn').style.display = isAdmin ? 'flex' : 'none';
+}
+function switchAdminTab(tab){
+  ['Messages','Scholarships','Users'].forEach(t=>{
+    document.getElementById('adminTab'+t).classList.toggle('active', t.toLowerCase()===tab);
+    document.getElementById('adminPanel'+t).style.display = t.toLowerCase()===tab ? 'block' : 'none';
+  });
+  if(tab==='messages') loadAdminMessages();
+  if(tab==='scholarships') loadAdminScholarships();
+  if(tab==='users') loadAdminUsers();
+}
+async function loadAdminMessages(){
+  if(!isAdmin) return;
+  const [{data:contacts, error:e1}, {data:feedback, error:e2}] = await Promise.all([
+    supabaseClient.from('contact_messages').select('*').order('created_at',{ascending:false}),
+    supabaseClient.from('feedback_messages').select('*').order('created_at',{ascending:false})
+  ]);
+  document.getElementById('adminContactList').innerHTML = (!e1 && contacts && contacts.length) ? contacts.map(m=>`
+    <div class="card" style="margin-bottom:10px">
+      <strong>${m.name}</strong> <span class="note">&lt;${m.email}&gt; · ${new Date(m.created_at).toLocaleString()}</span>
+      <p class="note" style="margin:6px 0 0"><strong>${m.subject||'(no subject)'}</strong></p>
+      <p class="note" style="margin:4px 0 0">${m.message}</p>
+    </div>`).join('') : '<p class="note">No contact messages yet.</p>';
+  document.getElementById('adminFeedbackList').innerHTML = (!e2 && feedback && feedback.length) ? feedback.map(m=>`
+    <div class="card" style="margin-bottom:10px">
+      <span class="tag">${m.category||'General'}</span>
+      <span class="note"> ${m.name||'Anonymous'} ${m.email?'&lt;'+m.email+'&gt;':''} · ${new Date(m.created_at).toLocaleString()}</span>
+      <p class="note" style="margin:6px 0 0">${m.message}</p>
+    </div>`).join('') : '<p class="note">No feedback yet.</p>';
+}
+async function loadAdminScholarships(){
+  if(!isAdmin) return;
+  const { data, error } = await supabaseClient.from('scholarships').select('*').order('deadline',{ascending:true});
+  document.getElementById('adminScholarList').innerHTML = (!error && data && data.length) ? data.map(s=>`
+    <div class="exam-card">
+      <div><strong>${s.name}</strong><br><span class="note">${s.country} · ${s.level} · ${s.funding} · Deadline ${new Date(s.deadline).toLocaleDateString()}</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" onclick='editScholarship(${JSON.stringify(s)})'>Edit</button>
+        <button class="rmv" onclick="deleteScholarship('${s.id}')">✕</button>
+      </div>
+    </div>`).join('') : '<p class="note">No scholarships yet.</p>';
+}
+function editScholarship(s){
+  document.getElementById('scholarEditId').value=s.id;
+  document.getElementById('scholarName').value=s.name;
+  document.getElementById('scholarCountryInput').value=s.country;
+  document.getElementById('scholarFundingInput').value=s.funding;
+  document.getElementById('scholarLevelInput').value=s.level;
+  document.getElementById('scholarDeadlineInput').value=s.deadline;
+  document.getElementById('scholarDescInput').value=s.description;
+  document.getElementById('scholarLinkInput').value=s.link;
+  document.getElementById('scholarFormTitle').textContent='Edit scholarship';
+  document.getElementById('scholarSaveBtn').textContent='Save Changes';
+  go('admin'); switchAdminTab('scholarships');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetScholarshipForm(){
+  document.getElementById('scholarEditId').value='';
+  ['scholarName','scholarCountryInput','scholarDeadlineInput','scholarDescInput','scholarLinkInput'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('scholarFormTitle').textContent='Add a scholarship';
+  document.getElementById('scholarSaveBtn').textContent='Add Scholarship';
+  document.getElementById('scholarFormMsg').textContent='';
+}
+async function saveScholarship(){
+  const msg=document.getElementById('scholarFormMsg');
+  const id=document.getElementById('scholarEditId').value;
+  const record={
+    name: document.getElementById('scholarName').value.trim(),
+    country: document.getElementById('scholarCountryInput').value.trim(),
+    funding: document.getElementById('scholarFundingInput').value,
+    level: document.getElementById('scholarLevelInput').value,
+    deadline: document.getElementById('scholarDeadlineInput').value,
+    description: document.getElementById('scholarDescInput').value.trim(),
+    link: document.getElementById('scholarLinkInput').value.trim()
+  };
+  if(!record.name || !record.country || !record.deadline || !record.description || !record.link){
+    msg.className='auth-msg error'; msg.textContent='Please fill in every field.'; return;
+  }
+  const { error } = id
+    ? await supabaseClient.from('scholarships').update(record).eq('id', id)
+    : await supabaseClient.from('scholarships').insert(record);
+  if(error){ msg.className='auth-msg error'; msg.textContent=error.message; return; }
+  msg.className='auth-msg success'; msg.textContent = id ? 'Updated.' : 'Added.';
+  resetScholarshipForm();
+  loadAdminScholarships();
+  loadScholarships(); // refresh the public-facing list too
+}
+async function deleteScholarship(id){
+  await supabaseClient.from('scholarships').delete().eq('id', id);
+  loadAdminScholarships();
+  loadScholarships();
+}
+async function loadAdminUsers(){
+  if(!isAdmin) return;
+  const { data, error } = await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false});
+  document.getElementById('adminUsersList').innerHTML = (!error && data && data.length) ? data.map(u=>`
+    <div class="exam-card">
+      <div><strong>${u.email}</strong><br><span class="note">Joined ${new Date(u.created_at).toLocaleDateString()}</span></div>
+      ${u.is_admin ? '<span class="tag funded">Admin</span>' : ''}
+    </div>`).join('') : '<p class="note">No users yet.</p>';
+}
+
+let __supabaseInitDone = false;
+function __trySupabaseInit(){
+  if(__supabaseInitDone) return;
+  __supabaseInitDone = true;
+  try {
+    if (!window.__supabaseFailed && SUPABASE_URL.startsWith('http') && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch (e) {
+    console.warn('Supabase failed to initialize:', e);
+    supabaseClient = null;
+  }
+  if(supabaseClient){
+    supabaseClient.auth.getSession().then(({data})=>{
+      currentUser = data.session ? data.session.user : null;
+      updateAuthUI();
+    });
+    supabaseClient.auth.onAuthStateChange((_event, session)=>{
+      currentUser = session ? session.user : null;
+      updateAuthUI();
+    });
+  } else {
+    recordStreakActivity();
+  }
+}
+window.__trySupabaseInit = __trySupabaseInit;
+// In case the library already finished loading before this point, or fails to
+// ever fire onload/onerror (e.g. request silently blocked), don't wait forever —
+// the rest of the app (calculators, timer, streak, etc.) must work regardless.
+if(window.__supabaseLoaded || window.__supabaseFailed) __trySupabaseInit();
+setTimeout(__trySupabaseInit, 4000);
+
+/* ---------- PWA: SERVICE WORKER REGISTRATION ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(reg => console.log('StudyHub service worker registered:', reg.scope))
+      .catch(err => console.warn('Service worker registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
